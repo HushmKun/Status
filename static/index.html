@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+        <title>Status</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "primary": "#137fec",
+                            "primary-dark": "#0f65bd",
+                            "background-light": "#f6f7f8",
+                            "background-dark": "#111a22",
+                            "card-dark": "#1c2732",
+                            "card-border": "#2b3b4a",
+                            "accent-blue": "#137fec",
+                            "accent-green": "#0bda5b",
+                            "accent-orange": "#fa6238",
+                            "accent-purple": "#a855f7"
+                        },
+                        fontFamily: {
+                            "display": [
+                                "Inter", "sans-serif"
+                            ],
+                            "mono": [
+                                "ui-monospace",
+                                "SFMono-Regular",
+                                "Menlo",
+                                "Monaco",
+                                "Consolas",
+                                "Liberation Mono",
+                                "Courier New",
+                                "monospace"
+                            ]
+                        },
+                        borderRadius: {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "0.75rem",
+                            "2xl": "1rem",
+                            "full": "9999px"
+                        }
+                    }
+                }
+            }
+        </script>
+        <style>
+            /* Custom gauge animations */
+            @keyframes dash {
+                from {
+                    stroke-dasharray: 0, 100;
+                }
+                to {
+                    stroke-dasharray: var(--percent), 100;
+                }
+            }
+            .gauge-circle {
+                animation: dash 1.5s ease-out forwards;
+            }
+        </style>
+    </head>
+    <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display min-h-screen flex flex-col overflow-x-hidden">
+        <div class="relative flex min-h-screen w-full flex-col group/design-root">
+            <div
+                class="layout-container flex h-full grow flex-col">
+                <!-- Header -->
+                <header class="sticky top-0 z-50 flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-[#233648] bg-white/90 dark:bg-[#111a22]/90 backdrop-blur-md px-6 py-4 md:px-10">
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center justify-center size-10 rounded-lg bg-primary/10 dark:bg-primary/20 text-primary">
+                            <span class="material-symbols-outlined text-3xl">monitoring</span>
+                        </div>
+                        <h1 class="text-slate-900 dark:text-white text-xl font-bold leading-tight tracking-tight">Status</h1>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="hidden md:flex flex-col items-end mr-2">
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Last Updated</span>
+                            <span class="text-sm font-bold text-slate-900 dark:text-slate-200" data-timestamp>Just now</span>
+                        </div>
+                        <button class="flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 w-10 bg-slate-100 dark:bg-[#233648] hover:bg-slate-200 dark:hover:bg-[#2d445a] text-slate-900 dark:text-white transition-colors duration-200">
+                            <span class="material-symbols-outlined">refresh</span>
+                        </button>
+                        <button class="hidden sm:flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 w-10 bg-slate-100 dark:bg-[#233648] hover:bg-slate-200 dark:hover:bg-[#2d445a] text-slate-900 dark:text-white transition-colors duration-200">
+                            <span class="material-symbols-outlined">settings</span>
+                        </button>
+                    </div>
+                </header>
+                <main
+                    class="flex-1 px-4 py-8 md:px-10 lg:px-20 max-w-[1600px] mx-auto w-full">
+                    <!-- System Health Overview -->
+                    <section class="mb-10">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-slate-900 dark:text-white text-2xl font-bold tracking-tight">Real-time Metrics</h2>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-accent-green animate-pulse"></span>
+                                <span class="text-sm font-medium text-accent-green">System Operational</span>
+                            </div>
+                        </div>
+                        <div
+                            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                            <!-- CPU Card -->
+                            <div class="flex flex-col bg-white dark:bg-card-dark rounded-xl p-6 shadow-sm border border-slate-200 dark:border-card-border relative overflow-hidden group hover:border-accent-blue/50 transition-colors duration-300">
+                                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                    <span class="material-symbols-outlined text-6xl text-accent-blue">memory</span>
+                                </div>
+                                <div class="flex items-center justify-between mb-4 relative z-10">
+                                    <h3 class="text-slate-500 dark:text-slate-400 font-medium text-sm uppercase tracking-wider">CPU Usage</h3>
+                                    <span class="material-symbols-outlined text-accent-blue">memory</span>
+                                </div>
+                                <div class="flex items-center justify-center my-6 relative">
+                                    <svg class="w-32 h-32 transform -rotate-90" viewbox="0 0 36 36">
+                                        <path class="text-slate-100 dark:text-[#233648]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                                        <path class="text-accent-blue gauge-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="45, 100" stroke-linecap="round" stroke-width="3" style="--percent: 45;" data-cpu-gauge></path>
+                                    </svg>
+                                    <div class="absolute flex flex-col items-center">
+                                        <span class="text-3xl font-bold text-slate-900 dark:text-white" data-cpu-percent>45%</span>
+                                        <span class="text-xs text-slate-500 dark:text-slate-400" data-cpu-cores>12 Cores</span>
+                                    </div>
+                                </div>
+                                <div class="mt-auto flex justify-between items-end relative z-10">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs text-slate-500 dark:text-slate-400">Temp</span>
+                                        <span class="text-sm font-semibold text-slate-900 dark:text-slate-200" data-cpu-temp>58°C</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Memory Card -->
+                            <div class="flex flex-col bg-white dark:bg-card-dark rounded-xl p-6 shadow-sm border border-slate-200 dark:border-card-border relative overflow-hidden group hover:border-accent-green/50 transition-colors duration-300">
+                                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                    <span class="material-symbols-outlined text-6xl text-accent-green">inventory_2</span>
+                                </div>
+                                <div class="flex items-center justify-between mb-4 relative z-10">
+                                    <h3 class="text-slate-500 dark:text-slate-400 font-medium text-sm uppercase tracking-wider">Memory</h3>
+                                    <span class="material-symbols-outlined text-accent-green">inventory_2</span>
+                                </div>
+                                <div class="flex items-center justify-center my-6 relative">
+                                    <svg class="w-32 h-32 transform -rotate-90" viewbox="0 0 36 36">
+                                        <path class="text-slate-100 dark:text-[#233648]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                                        <path class="text-accent-green gauge-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="51, 100" stroke-linecap="round" stroke-width="3" style="--percent: 51;" data-memory-gauge></path>
+                                    </svg>
+                                    <div class="absolute flex flex-col items-center">
+                                        <span class="text-3xl font-bold text-slate-900 dark:text-white" data-memory-used>8.2</span>
+                                        <span class="text-xs text-slate-500 dark:text-slate-400">GB Used</span>
+                                    </div>
+                                </div>
+                                <div class="mt-auto flex justify-between items-end relative z-10">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs text-slate-500 dark:text-slate-400">Total</span>
+                                        <span class="text-sm font-semibold text-slate-900 dark:text-slate-200" data-memory-total>16 GB</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Storage Card -->
+                            <div class="flex flex-col bg-white dark:bg-card-dark rounded-xl p-6 shadow-sm border border-slate-200 dark:border-card-border relative overflow-hidden group hover:border-accent-orange/50 transition-colors duration-300">
+                                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                    <span class="material-symbols-outlined text-6xl text-accent-orange">hard_drive</span>
+                                </div>
+                                <div class="flex items-center justify-between mb-4 relative z-10">
+                                    <h3 class="text-slate-500 dark:text-slate-400 font-medium text-sm uppercase tracking-wider">Storage</h3>
+                                    <span class="material-symbols-outlined text-accent-orange">hard_drive</span>
+                                </div>
+                                <div class="flex items-center justify-center my-6 relative">
+                                    <svg class="w-32 h-32 transform -rotate-90" viewbox="0 0 36 36">
+                                        <path class="text-slate-100 dark:text-[#233648]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                                        <path class="text-accent-orange gauge-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="78, 100" stroke-linecap="round" stroke-width="3" style="--percent: 78;" data-storage-gauge></path>
+                                    </svg>
+                                    <div class="absolute flex flex-col items-center">
+                                        <span class="text-3xl font-bold text-slate-900 dark:text-white" data-storage-free>450</span>
+                                        <span class="text-xs text-slate-500 dark:text-slate-400">GB Free</span>
+                                    </div>
+                                </div>
+                                <div class="mt-auto flex justify-between items-end relative z-10">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs text-slate-500 dark:text-slate-400">Total</span>
+                                        <span class="text-sm font-semibold text-slate-900 dark:text-slate-200" data-storage-total>1 TB</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Network Card -->
+                            <div class="flex flex-col bg-white dark:bg-card-dark rounded-xl p-6 shadow-sm border border-slate-200 dark:border-card-border relative overflow-hidden group hover:border-accent-purple/50 transition-colors duration-300">
+                                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                    <span class="material-symbols-outlined text-6xl text-accent-purple">language</span>
+                                </div>
+                                <div class="flex items-center justify-between mb-4 relative z-10">
+                                    <h3 class="text-slate-500 dark:text-slate-400 font-medium text-sm uppercase tracking-wider">Network</h3>
+                                    <span class="material-symbols-outlined text-accent-purple">language</span>
+                                </div>
+                                <div class="flex items-center justify-center my-6 relative">
+                                    <svg class="w-32 h-32 transform -rotate-90" viewbox="0 0 36 36">
+                                        <path class="text-slate-100 dark:text-[#233648]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+                                        <path class="text-accent-purple gauge-circle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="25, 100" stroke-linecap="round" stroke-width="3" style="--percent: 25;" data-network-gauge></path>
+                                    </svg>
+                                    <div class="absolute flex flex-col items-center">
+                                        <div class="flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-xs text-accent-purple">arrow_downward</span>
+                                            <span class="text-xl font-bold text-slate-900 dark:text-white" data-network-down>45</span>
+                                            <span class="text-xs text-slate-500">KB/s</span>
+                                        </div>
+                                        <div class="w-full h-px bg-slate-200 dark:bg-slate-700 my-1"></div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-xs text-accent-blue">arrow_upward</span>
+                                            <span class="text-xl font-bold text-slate-900 dark:text-white" data-network-up>12</span>
+                                            <span class="text-xs text-slate-500">KB/s</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-auto flex justify-between items-end relative z-10">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs text-slate-500 dark:text-slate-400">Status</span>
+                                        <span class="text-sm font-semibold text-slate-900 dark:text-slate-200">Online</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- Host Information Section -->
+                    <section class="mb-10">
+                        <h2 class="text-slate-900 dark:text-white text-xl font-bold tracking-tight mb-4 px-1">Host Information</h2>
+                        <div class="bg-white dark:bg-card-dark rounded-xl shadow-sm border border-slate-200 dark:border-card-border p-6 md:p-8">
+                            <div
+                                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                                <!-- Hostname -->
+                                <div class="flex items-start gap-4">
+                                    <div class="p-3 rounded-lg bg-slate-100 dark:bg-[#233648] text-slate-600 dark:text-slate-300">
+                                        <span class="material-symbols-outlined">dns</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Hostname</span>
+                                        <span class="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1" data-hostname>server-01-prod</span>
+                                        <span class="text-xs text-accent-green mt-1 flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-accent-green"></span>
+                                            Active
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- OS -->
+                                <div class="flex items-start gap-4">
+                                    <div class="p-3 rounded-lg bg-slate-100 dark:bg-[#233648] text-slate-600 dark:text-slate-300">
+                                        <span class="material-symbols-outlined">terminal</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">Operating System</span>
+                                        <span class="text-lg font-bold text-slate-900 dark:text-white mt-1" data-os>Ubuntu 22.04 LTS</span>
+                                        <span class="text-xs text-slate-500 dark:text-slate-500 mt-1">Kernel 5.15.0-76-generic</span>
+                                    </div>
+                                </div>
+                                <!-- Uptime -->
+                                <div class="flex items-start gap-4">
+                                    <div class="p-3 rounded-lg bg-slate-100 dark:bg-[#233648] text-slate-600 dark:text-slate-300">
+                                        <span class="material-symbols-outlined">schedule</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">System Uptime</span>
+                                        <span class="text-lg font-bold text-slate-900 dark:text-white font-mono mt-1" data-uptime>14d 03h 12m</span>
+                                        <span class="text-xs text-slate-500 dark:text-slate-500 mt-1">Since Oct 24, 2023</span>
+                                    </div>
+                                </div>
+                                <!-- IP Address -->
+                                <div class="flex items-start gap-4">
+                                    <div class="p-3 rounded-lg bg-slate-100 dark:bg-[#233648] text-slate-600 dark:text-slate-300">
+                                        <span class="material-symbols-outlined">lan</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">IP Address</span>
+                                        <div class="flex items-center gap-2 mt-1">
+                                            <span class="text-lg font-bold text-slate-900 dark:text-white font-mono" data-ip-address>0.0.0.0</span>
+                                            <button class="text-slate-400 hover:text-white transition-colors" title="Copy IP">
+                                                <span class="material-symbols-outlined text-sm">content_copy</span>
+                                            </button>
+                                        </div>
+                                        <span class="text-xs text-slate-500 dark:text-slate-500 mt-1">Gateway: <span data-gateway>0.0.0.0</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <!-- Detailed Graphs Section (Reused from components but styled for consistency) -->
+                    <section
+                        class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- CPU History -->
+                        <div class="bg-white dark:bg-card-dark rounded-xl shadow-sm border border-slate-200 dark:border-card-border p-6 flex flex-col h-full">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-slate-900 dark:text-white font-bold text-lg">CPU Load History</h3>
+                            </div>
+                            <div
+                                class="flex-1 min-h-[200px] w-full relative">
+                                <!-- Using a gradient fill for the chart to match the aesthetic -->
+                                <svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 478 150" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <lineargradient id="cpu-gradient" x1="0" x2="0" y1="0" y2="1">
+                                            <stop offset="0%" stop-color="#137fec" stop-opacity="0.3"></stop>
+                                            <stop offset="100%" stop-color="#137fec" stop-opacity="0"></stop>
+                                        </lineargradient>
+                                    </defs>
+                                    <!-- CPU Path (dynamic) -->
+                                    <path data-cpu-fill fill="url(#cpu-gradient)" d="M0 150 L0 150 L478 150 Z"></path>
+                                    <path data-cpu-line fill="none" stroke="#137fec" stroke-linecap="round" stroke-width="2" d="M0 150 L478 150"></path>
+                                </svg>
+                            </div>
+                            <div class="flex justify-between mt-4 border-t border-slate-100 dark:border-slate-700 pt-3">
+                                <span class="text-xs text-slate-400 font-mono">60s ago</span>
+                                <span class="text-xs text-slate-400 font-mono">30s ago</span>
+                                <span class="text-xs text-slate-400 font-mono">Now</span>
+                            </div>
+                        </div>
+                        <!-- Network Activity -->
+                        <div class="bg-white dark:bg-card-dark rounded-xl shadow-sm border border-slate-200 dark:border-card-border p-6 flex flex-col h-full">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-slate-900 dark:text-white font-bold text-lg">Network Throughput</h3>
+                                <div class="flex items-center gap-3">
+                                    <div class="flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full bg-accent-purple"></span>
+                                        <span class="text-xs text-slate-500">RX</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <span class="w-2 h-2 rounded-full bg-accent-blue"></span>
+                                        <span class="text-xs text-slate-500">TX</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-h-[200px] w-full relative">
+                                <svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 478 150" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <lineargradient id="net-gradient" x1="0" x2="0" y1="0" y2="1">
+                                            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.3"></stop>
+                                            <stop offset="100%" stop-color="#a855f7" stop-opacity="0"></stop>
+                                        </lineargradient>
+                                    </defs>
+                                    <!-- RX Path (dynamic) -->
+                                    <path data-network-rx-fill fill="url(#net-gradient)" d="M0 150 L0 150 L478 150 Z"></path>
+                                    <path data-network-rx-line fill="none" stroke="#a855f7" stroke-linecap="round" stroke-width="2" d="M0 150 L478 150"></path>
+                                    <!-- TX Path (dynamic) -->
+                                    <path data-network-tx-line fill="none" opacity="0.6" stroke="#137fec" stroke-dasharray="4 2" stroke-linecap="round" stroke-width="2" d="M0 150 L478 150"></path>
+                                </svg>
+                            </div>
+                            <div class="flex justify-between mt-4 border-t border-slate-100 dark:border-slate-700 pt-3">
+                                <span class="text-xs text-slate-400 font-mono">60s ago</span>
+                                <span class="text-xs text-slate-400 font-mono">30s ago</span>
+                                <span class="text-xs text-slate-400 font-mono">Now</span>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+                <footer class="mt-auto border-t border-slate-200 dark:border-card-border py-6 bg-white dark:bg-[#111a22] text-center">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-accent-green"></span>
+                        <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Connected to websocket</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-500">v1.0.0 - Status</p>
+                </footer>
+            </div>
+        </div>
+        <script>
+            // API Configuration
+            const API_BASE = '/api';
+            const REFRESH_INTERVAL = 5000;
+            // 5 seconds
+
+            // Utility Functions
+            function formatBytes(bytes) {
+                if (bytes === 0) 
+                    return '0 B';
+                
+                const k = 1024;
+                const sizes = [
+                    'B',
+                    'KB',
+                    'MB',
+                    'GB',
+                    'TB'
+                ];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+            }
+
+            function formatUptime(seconds) {
+                const days = Math.floor(seconds / 86400);
+                const hours = Math.floor((seconds % 86400) / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+
+                if (days > 0) {
+                    return `${days}d ${hours}h ${minutes}m`;
+                } else if (hours > 0) {
+                    return `${hours}h ${minutes}m`;
+                } else {
+                    return `${minutes}m`;
+                }
+            }
+
+            // Update Last Updated timestamp
+            function updateTimestamp() {
+                const timestampElements = document.querySelectorAll('[data-timestamp]');
+                timestampElements.forEach(el => {
+                    el.textContent = 'Just now';
+                });
+            }
+
+            // Fetch and update CPU data
+            async function updateCPU() {
+                try {
+                    const response = await fetch(`${API_BASE}/cpu/`);
+                    const data = await response.json();
+                    const cpu = data.CPU;
+
+                    const utilPercent = Math.round(cpu.utilisation * 100);
+
+                    // Update gauge
+                    const cpuGauge = document.querySelector('[data-cpu-gauge]');
+                    if (cpuGauge) {
+                        cpuGauge.setAttribute('stroke-dasharray', `${utilPercent}, 100`);
+                        cpuGauge.style.setProperty('--percent', utilPercent);
+                    }
+
+                    // Update percentage text
+                    const cpuPercent = document.querySelector('[data-cpu-percent]');
+                    if (cpuPercent) 
+                        cpuPercent.textContent = `${utilPercent}%`;
+                    
+
+                    // Update cores count
+                    const cpuCores = document.querySelector('[data-cpu-cores]');
+                    if (cpuCores) 
+                        cpuCores.textContent = `${
+                            cpu.cores
+                        } Cores`;
+                    
+
+                    // Update temperature
+                    if (cpu.temperatures && cpu.temperatures.length > 0) {
+                        const avgTemp = Math.round(cpu.temperatures.reduce((a, b) => a + b, 0) / cpu.temperatures.length);
+                        const cpuTemp = document.querySelector('[data-cpu-temp]');
+                        if (cpuTemp) 
+                            cpuTemp.textContent = `${avgTemp}°C`;
+                        
+                    }
+
+                    // Update CPU model in host section
+                    const cpuModel = document.querySelector('[data-cpu-model]');
+                    if (cpuModel) 
+                        cpuModel.textContent = cpu.model;
+
+                    // Update CPU history graph
+                    updateCPUGraph(cpu.history);
+
+                } catch (error) {
+                    console.error('Failed to fetch CPU data:', error);
+                }
+            }
+
+            // Generate SVG path from CPU history data
+            function updateCPUGraph(history) {
+                if (!history || history.length < 2) return;
+
+                const width = 478;
+                const height = 150;
+                const padding = 10;
+
+                // Generate points (util is 0-1, map to graph height)
+                const points = history.map((s, i) => {
+                    const x = (i / (history.length - 1)) * width;
+                    const y = height - padding - (s.util * (height - padding * 2));
+                    return { x, y };
+                });
+
+                // Create smooth path using bezier curves
+                function createSmoothPath(points) {
+                    if (points.length < 2) return '';
+                    let path = `M${points[0].x} ${points[0].y}`;
+                    for (let i = 1; i < points.length; i++) {
+                        const prev = points[i - 1];
+                        const curr = points[i];
+                        const cpx = (prev.x + curr.x) / 2;
+                        path += ` C${cpx} ${prev.y}, ${cpx} ${curr.y}, ${curr.x} ${curr.y}`;
+                    }
+                    return path;
+                }
+
+                const cpuPath = createSmoothPath(points);
+
+                // Update CPU paths
+                const cpuFill = document.querySelector('[data-cpu-fill]');
+                const cpuLine = document.querySelector('[data-cpu-line]');
+                if (cpuFill && cpuPath) {
+                    cpuFill.setAttribute('d', `${cpuPath} L${width} ${height} L0 ${height} Z`);
+                }
+                if (cpuLine && cpuPath) {
+                    cpuLine.setAttribute('d', cpuPath);
+                }
+            }
+
+            // Fetch and update Memory data
+            async function updateMemory() {
+                try {
+                    const response = await fetch(`${API_BASE}/ram/`);
+                    const data = await response.json();
+                    const mem = data.Memory;
+
+                    const totalGB = (mem.total * 1024 / (1024 ** 3));
+                    const availableGB = (mem.available * 1024 / (1024 ** 3));
+                    const usedGB = totalGB - availableGB;
+                    const usedPercent = Math.round((usedGB / totalGB) * 100);
+
+                    // Update gauge
+                    const memGauge = document.querySelector('[data-memory-gauge]');
+                    if (memGauge) {
+                        memGauge.setAttribute('stroke-dasharray', `${usedPercent}, 100`);
+                        memGauge.style.setProperty('--percent', usedPercent);
+                    }
+
+                    // Update used memory
+                    const memUsed = document.querySelector('[data-memory-used]');
+                    if (memUsed) 
+                        memUsed.textContent = usedGB.toFixed(1);
+                    
+
+                    // Update total memory
+                    const memTotal = document.querySelector('[data-memory-total]');
+                    if (memTotal) 
+                        memTotal.textContent = `${
+                            totalGB.toFixed(0)
+                        } GB`;
+                    
+
+                } catch (error) {
+                    console.error('Failed to fetch memory data:', error);
+                }
+            }
+
+            // Fetch and update Storage data
+            async function updateStorage() {
+                try {
+                    const response = await fetch(`${API_BASE}/storage/`);
+                    const data = await response.json();
+                    const storages = data.Storages;
+
+                    // Get first storage device for the card
+                    const firstStorage = Object.values(storages)[0];
+                    if (firstStorage) {
+                        const usedPercent = Math.round(((firstStorage.total - firstStorage.available) / firstStorage.total) * 100);
+                        const freeGB = Math.round(firstStorage.available / (1024 ** 3));
+                        const totalBytes = firstStorage.total;
+
+                        // Update gauge
+                        const storageGauge = document.querySelector('[data-storage-gauge]');
+                        if (storageGauge) {
+                            storageGauge.setAttribute('stroke-dasharray', `${usedPercent}, 100`);
+                            storageGauge.style.setProperty('--percent', usedPercent);
+                        }
+
+                        // Update free space
+                        const storageFree = document.querySelector('[data-storage-free]');
+                        if (storageFree) 
+                            storageFree.textContent = freeGB;
+                        
+
+                        // Update total storage
+                        const storageTotal = document.querySelector('[data-storage-total]');
+                        if (storageTotal) 
+                            storageTotal.textContent = formatBytes(totalBytes);
+                        
+                    }
+
+                } catch (error) {
+                    console.error('Failed to fetch storage data:', error);
+                }
+            }
+
+            // Fetch and update Network data
+            async function updateNetwork() {
+                try {
+                    const response = await fetch(`${API_BASE}/network/`);
+                    const data = await response.json();
+                    const net = data.network;
+
+                    // Calculate network usage percentage based on interface speed (if available)
+                    let networkPercent = 25;
+                    if (net.speed && net.speed > 0) {
+                        const maxBytesPerSec = (net.speed * 1000000) / 8; // Mbps to bytes/sec
+                        const currentSpeed = Math.max(net.rx_speed, net.tx_speed);
+                        networkPercent = Math.min(100, (currentSpeed / maxBytesPerSec) * 100);
+                    }
+
+                    // Update gauge
+                    const netGauge = document.querySelector('[data-network-gauge]');
+                    if (netGauge) {
+                        netGauge.setAttribute('stroke-dasharray', `${networkPercent}, 100`);
+                        netGauge.style.setProperty('--percent', networkPercent);
+                    }
+
+                    // Update download speed (real-time speed in KB/s)
+                    const netDown = document.querySelector('[data-network-down]');
+                    if (netDown) 
+                        netDown.textContent = Math.round(net.rx_speed / 1024);
+
+                    // Update upload speed (real-time speed in KB/s)
+                    const netUp = document.querySelector('[data-network-up]');
+                    if (netUp) netUp.textContent = Math.round(net.tx_speed / 1024);
+                    
+                    // Update IP address
+                    const ipAddress = document.querySelector('[data-ip-address]');
+                    if (ipAddress) ipAddress.textContent = net.ip_address || 'N/A';
+                    
+                    // Update gateway
+                    const gateway = document.querySelector('[data-gateway]');
+                    if (gateway) gateway.textContent = net.gateway || 'N/A';
+                    
+                    // Update interface name
+                    const netInterface = document.querySelector('[data-network-interface]');
+                    if (netInterface) netInterface.textContent = net.interface;
+
+                    // Update network graph
+                    updateNetworkGraph(net.history);
+
+                } catch (error) {
+                    console.error('Failed to fetch network data:', error);
+                }
+            }
+
+            // Generate SVG path from network history data
+            function updateNetworkGraph(history) {
+                if (!history || history.length < 2) return;
+
+                const width = 478;
+                const height = 150;
+                const padding = 10;
+
+                // Find max values for scaling
+                const maxRx = Math.max(...history.map(s => s.rx), 1);
+                const maxTx = Math.max(...history.map(s => s.tx), 1);
+                const maxVal = Math.max(maxRx, maxTx);
+
+                // Generate points
+                const rxPoints = history.map((s, i) => {
+                    const x = (i / (history.length - 1)) * width;
+                    const y = height - padding - ((s.rx / maxVal) * (height - padding * 2));
+                    return { x, y };
+                });
+
+                const txPoints = history.map((s, i) => {
+                    const x = (i / (history.length - 1)) * width;
+                    const y = height - padding - ((s.tx / maxVal) * (height - padding * 2));
+                    return { x, y };
+                });
+
+                // Create smooth path using bezier curves
+                function createSmoothPath(points) {
+                    if (points.length < 2) return '';
+                    let path = `M${points[0].x} ${points[0].y}`;
+                    for (let i = 1; i < points.length; i++) {
+                        const prev = points[i - 1];
+                        const curr = points[i];
+                        const cpx = (prev.x + curr.x) / 2;
+                        path += ` C${cpx} ${prev.y}, ${cpx} ${curr.y}, ${curr.x} ${curr.y}`;
+                    }
+                    return path;
+                }
+
+                const rxPath = createSmoothPath(rxPoints);
+                const txPath = createSmoothPath(txPoints);
+
+                // Update RX paths
+                const rxFill = document.querySelector('[data-network-rx-fill]');
+                const rxLine = document.querySelector('[data-network-rx-line]');
+                if (rxFill && rxPath) {
+                    rxFill.setAttribute('d', `${rxPath} L${width} ${height} L0 ${height} Z`);
+                }
+                if (rxLine && rxPath) {
+                    rxLine.setAttribute('d', rxPath);
+                }
+
+                // Update TX path
+                const txLine = document.querySelector('[data-network-tx-line]');
+                if (txLine && txPath) {
+                    txLine.setAttribute('d', txPath);
+                }
+            }
+
+            // Fetch and update Host data
+            async function updateHost() {
+                try {
+                    const response = await fetch(`${API_BASE}/host/`);
+                    const data = await response.json();
+                    const host = data.host;
+
+                    // Update hostname
+                    const hostname = document.querySelector('[data-hostname]');
+                    if (hostname) 
+                        hostname.textContent = host.hostname;
+                    
+
+                    // Update OS
+                    const os = document.querySelector('[data-os]');
+                    if (os) 
+                        os.textContent = host.os;
+                    
+
+                    // Update uptime
+                    const uptime = document.querySelector('[data-uptime]');
+                    if (uptime) 
+                        uptime.textContent = formatUptime(host.uptime);
+                    
+
+                    // Update app memory
+                    const appMem = document.querySelector('[data-app-memory]');
+                    if (appMem) 
+                        appMem.textContent = formatBytes(parseInt(host.app_memory) * 1024);
+                    
+
+                    // Update load average
+                    const loadavg = document.querySelector('[data-loadavg]');
+                    if (loadavg) 
+                        loadavg.textContent = host.loadavg.map(l => l.toFixed(2)).join(' / ');
+                    
+
+                    // Update processes count
+                    const processes = document.querySelector('[data-processes]');
+                    if (processes) { // Get from memory API since processes are there
+                        fetch(`${API_BASE}/ram/`).then(r => r.json()).then(d => {
+                            if (processes) 
+                                processes.textContent = d.Memory.processes;
+                            
+                        });
+                    }
+
+                } catch (error) {
+                    console.error('Failed to fetch host data:', error);
+                }
+            }
+
+            // Main update function
+            async function updateAllMetrics() {
+                updateTimestamp();
+                await Promise.all([
+                    updateCPU(),
+                    updateMemory(),
+                    updateStorage(),
+                    updateNetwork(),
+                    updateHost()
+                ]);
+            }
+
+            // Refresh button handler
+            document.querySelectorAll('button').forEach(btn => {
+                const icon = btn.querySelector('.material-symbols-outlined');
+                if (icon && icon.textContent === 'refresh') {
+                    btn.addEventListener('click', () => {
+                        btn.classList.add('animate-spin');
+                        updateAllMetrics().then(() => {
+                            setTimeout(() => btn.classList.remove('animate-spin'), 500);
+                        });
+                    });
+                }
+            });
+
+            // Initial load
+            updateAllMetrics();
+
+            // Auto-refresh
+            setInterval(updateAllMetrics, REFRESH_INTERVAL);
+
+            // Update connection status
+            const connectionStatus = document.querySelector('footer span:last-child');
+            if (connectionStatus) {
+                connectionStatus.textContent = 'Auto-refreshing every 5s';
+            }
+        </script>
+    </body>
+</html>
